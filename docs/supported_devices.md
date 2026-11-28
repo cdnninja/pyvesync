@@ -16,6 +16,7 @@ The VeSync API supports a variety of devices. The following is a list of devices
       - [BSDOG / Greensun Smart Outlet Series][pyvesync.devices.vesyncoutlet.VeSyncBSDOGPlug] - BSDOG01 / BSDOG02
       - [WHOGPLUG / Greensun Smart Plug][pyvesync.devices.vesyncoutlet.VeSyncOutletWHOGPlug]
       - [WYLDR Smart Plug][pyvesync.devices.vesyncoutlet.VeSyncBSDOGPlug] - WYLDR16A1081 (energy monitoring without energy history)
+      - [Sagewe 15A Smart Plug][pyvesync.devices.vesyncoutlet.VeSyncOutletWHOGPlug] - F3s202-USVC
 3. Switches
       - [ESWL01][pyvesync.devices.vesyncswitch.VeSyncWallSwitch] - Etekcity Wall Switch
       - [ESWL03][pyvesync.devices.vesyncswitch.VeSyncWallSwitch] - Etekcity 3-Way Switch
@@ -30,6 +31,10 @@ The VeSync API supports a variety of devices. The following is a list of devices
       - [LV-PUR131S][pyvesync.devices.vesyncpurifier.VeSyncAir131]
       - [LV-RH131S][pyvesync.devices.vesyncpurifier.VeSyncAirRH131]
       - [Sprout Air Purifier][pyvesync.devices.vesyncpurifier.VeSyncAirSprout]
+      - [Vital Pet Pro][pyvesync.devices.vesyncpurifier.VeSyncAirVitalPetPro] - LAP-P501S
+      - [Vital Pet][pyvesync.devices.vesyncpurifier.VeSyncAirVitalPet] - LAP-P201S-WUS
+      - [Core 300S MaxAQ / Eleva 300X][pyvesync.devices.vesyncpurifier.VeSyncAirEleva] - LAP-C341S
+      - [Eleva 500X][pyvesync.devices.vesyncpurifier.VeSyncAirEleva500] - LAP-C511S
 5. Humidifiers
       - [Classic 200S][pyvesync.devices.vesynchumidifier.VeSyncHumid200S] - 2L Smart Humidifier
       - [Classic 300S][pyvesync.devices.vesynchumidifier.VeSyncHumid200300S] - 3L Smart Humidifier
@@ -47,6 +52,7 @@ The VeSync API supports a variety of devices. The following is a list of devices
       - [CS137][pyvesync.devices.vesynckitchen.VeSyncAirFryer158] - 3.7qt Air Fryer
       - [CS158][pyvesync.devices.vesynckitchen.VeSyncAirFryer158] - 5.8qt Air Fryer
       - [CAF-DC601S][pyvesync.devices.vesynckitchen.VeSyncTurboBlazeFryer] - TurboBlaze 6qt Air Fryer
+      - [CS358-AF][pyvesync.devices.vesynckitchen.VeSyncAirFryer358] - Smart 5.8qt Air Fryer (US)
       - [CAF-P583S][pyvesync.devices.vesynckitchen.VeSyncDualBlazeFryer] - Dual Blaze 6.8qt Air Fryer
       - [CAF-TF101S][pyvesync.devices.vesynckitchen.VeSyncDualAirFryer] - Dual Air Fryer
       - [CAF-DC111S-AEU][pyvesync.devices.vesynckitchen.VeSyncDualAirFryer] - Turbo Tower Pro Smart Air Fryer
@@ -76,12 +82,19 @@ Switches have minimal features, the dimmer switch is the only switch that has ad
 | 15A Outdoor Dual Outlet | ✔ | ✔ | |
 | Smart Plug Series (WHOGPLUG / BSDOG01) | ✔ | ✔ | |
 | WYLDR Smart Plug (WYLDR16A1081) | ✔ | | |
+| Sagewe Smart Plug (F3s202-USVC) | ✔ | ✔ | |
 
 Power stats are realtime power, voltage and energy readings from the device.
 Energy history is the weekly, monthly and yearly energy usage retrieved with
 `get_weekly_energy()`, `get_monthly_energy()` and `get_yearly_energy()`. Devices
 without the energy history feature log a debug message and make no API call when
 these methods are used.
+
+For the WHOGPLUG and Sagewe F3s202-USVC plugs, the weekly and monthly windows
+match the VeSync app: they end at the start of the current day in the account
+time zone and cover the last 7 or 30 days, including today. If the account time
+zone can't be loaded (for example, on Windows without the `tzdata` package), UTC
+is used.
 
 ### Purifiers
 
@@ -90,6 +103,10 @@ these methods are used.
 | Everest Air | ✔ | ✔ | ✔ | ✔ | ✔ | |
 | Vital 200S | ✔ |  | | | ✔ | |
 | Vital 100S | ✔ |  | | | | |
+| Vital Pet Pro | ✔ |  | | | | |
+| Vital Pet | ✔ |  | | | | |
+| Core 300S MaxAQ / Eleva 300X | ✔ | ✔ | ✔ | | ✔ | |
+| Eleva 500X | ✔ | ✔ | ✔ | | ✔ | |
 | Core600s | ✔ |  | | | | |
 | Core400s | ✔ |  | | | | |
 | Core300s | ✔ |  | | | | |
@@ -131,15 +148,18 @@ been verified.
 | Cosori 3.7qt Air Fryer | CS137 | ✔ | ✔ | ✔ | ✔ | ✔ | |
 | Cosori 5.8qt Air Fryer | CS158 | ✔ | ✔ | ✔ | ✔ | ✔ | |
 | Cosori TurboBlaze 6qt Air Fryer | CAF-DC601S | ✔ | ✔ | ✔ | ✔ | | |
+| Cosori Smart 5.8qt Air Fryer (US) | CS358-AF | ✔ | ✔ | ✔ | ✔ | | |
 | Cosori Dual Blaze 6.8qt Air Fryer | CAF-P583S | ✔ | ✔ | ✔ | | | |
 | Cosori Dual Air Fryer | CAF-TF101S | ✔ | ✔ | ✔ | | | ✔ |
 | Cosori Turbo Tower Pro Smart Air Fryer | CAF-DC111S-AEU | ✔ | ✔ | ✔ | | | ✔ |
 
 The CAF-TF102S is mapped from the VeSync app and is pending hardware
 verification. The CAF-DC111S-AEU cook and end requests are pending hardware
-verification. The CAF-P583S KEU has no packet capture and is assumed to match
-the KUS. See [Air Fryers](devices/kitchen.md) for each model's cook modes and
-chambers, and how to read its temperature limits.
+verification. The CS358-AF is mapped from a VeSync app packet capture; its
+requests are the ones PR #557 tested on the fryer. The CAF-P583S KEU has no
+packet capture and is
+assumed to match the KUS. See [Air Fryers](devices/kitchen.md) for each
+model's cook modes and chambers, and how to read its temperature limits.
 
 ### Thermostats
 
