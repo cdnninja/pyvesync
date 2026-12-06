@@ -31,7 +31,7 @@ from copy import deepcopy
 from dataclasses import asdict
 import pytest
 import pyvesync.const as const
-from pyvesync.const import HumidifierModes
+from pyvesync.const import DryingModes, HumidifierModes
 from pyvesync.base_devices.humidifier_base import VeSyncHumidifier
 from base_test_cases import TestBase
 from utils import assert_test, parse_args
@@ -381,6 +381,31 @@ class TestHumidifiers(TestBase):
         assert obj.state.rgb_nightlight_red == 0
         assert obj.state.rgb_nightlight_green == 0
         assert obj.state.rgb_nightlight_blue == 0
+
+    DRYING_MODE_DEVICES = ["LEH-S601S", "LEH-B381S"]
+
+    def _sent_payload_data(self):
+        """Return the payload data of the last request sent."""
+        return self.mock_api.call_args.args[2].payload.data
+
+    @pytest.mark.parametrize("drying_entry", DRYING_MODE_DEVICES)
+    @pytest.mark.parametrize("auto_switch", [const.DeviceStatus.ON, const.DeviceStatus.OFF])
+    @pytest.mark.parametrize("drying_status", [DryingModes.DONE, DryingModes.RUNNING])
+    def test_toggle_drying_mode_without_argument_flips_auto_switch(
+        self, drying_entry, auto_switch, drying_status
+    ):
+        """toggle_drying_mode() with no argument flips the auto-drying switch.
+
+        Whether drying is running right now doesn't decide the new value.
+        """
+        self.mock_api.return_value = (build_bypass_v2_response(inner_result={}), 200)
+        obj = self.get_device("humidifiers", drying_entry)
+        obj.state.drying_mode_auto_switch = auto_switch
+        obj.state.drying_mode_status = drying_status
+        expected_on = auto_switch != const.DeviceStatus.ON
+        assert self.run_in_loop(obj.toggle_drying_mode) is True
+        assert self._sent_payload_data() == {"autoDryingSwitch": int(expected_on)}
+        assert obj.state.drying_mode_auto_switch == const.DeviceStatus.from_bool(expected_on)
 
     def _details_reporting_mode(self, setup_entry, raw_mode):
         """Return the device's details response with its mode field set to `raw_mode`."""

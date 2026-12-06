@@ -629,7 +629,7 @@ class VeSyncSuperior6000S(BypassV2Mixin, VeSyncHumidifier):
 
     async def toggle_drying_mode(self, toggle: bool | None = None) -> bool:
         if toggle is None:
-            toggle = self.state.drying_mode_status != DeviceStatus.ON
+            toggle = self.state.drying_mode_auto_switch != DeviceStatus.ON
 
         payload_data = {'autoDryingSwitch': int(toggle)}
         r_dict = await self.call_bypassv2_api('setDryingMode', payload_data)
@@ -1108,7 +1108,7 @@ class VeSyncSproutHumid(BypassV2Mixin, VeSyncHumidifier):
 
     async def toggle_drying_mode(self, toggle: bool | None = None) -> bool:
         if toggle is None:
-            toggle = self.state.drying_mode_status != DeviceStatus.ON
+            toggle = self.state.drying_mode_auto_switch != DeviceStatus.ON
 
         payload_data = {'autoDryingSwitch': int(toggle)}
         r_dict = await self.call_bypassv2_api('setDryingMode', payload_data)
